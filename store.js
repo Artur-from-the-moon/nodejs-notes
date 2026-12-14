@@ -12,6 +12,11 @@ const store = {
         this.save();
         return this.notes.length;
     },
+    delete(num) {
+        const [deletedNote] = this.notes.splice(num - 1, 1);
+        this.save();
+        return deletedNote;
+    }
 };
 
 export default store;

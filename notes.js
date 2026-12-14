@@ -27,6 +27,14 @@ if (command === 'add') {
 } else if (command === 'clear') {
     rmSync('notes.json', { force: true });
     console.log('Deleted notes.json');
+} else if (command === 'done') {
+  const number = Number(words[0]);
+  if(!Number.isInteger(number) || number < 1 || number > store.notes.length) {
+    console.error(`No note ${process.argv[3]}`);
+    process.exit(1);
+  }
+  const deletedNote = store.delete(number)
+  console.log(`Done: ${deletedNote}`)
 } else {
     if (command) {
         console.error(`Unknown command: ${command}`);
