@@ -1,8 +1,15 @@
-// Заметки хранятся здесь, пока глава 3 не сохранит их в файл.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+
+const file = 'notes.json';
+
 const store = {
-    notes: ['Buy milk', 'Call Ada', 'Water the plants'],
+    notes: existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [],
+    save() {
+        writeFileSync(file, JSON.stringify(this.notes, null, 2))
+    },
     add(text) {
         this.notes.push(text);
+        this.save();
         return this.notes.length;
     },
 };

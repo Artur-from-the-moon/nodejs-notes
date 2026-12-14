@@ -1,14 +1,16 @@
+// Здесь начинается ваш инструмент для заметок.
+import { rmSync } from 'node:fs';
 import path from 'node:path';
 import { formatNote } from './format.js';
-import store from './store.js';
 import stats from './legacy/stats.cjs';
+import store from './store.js';
 
 const [command, ...words] = process.argv.slice(2);
 const text = words.join(' ');
 
 if (command === 'add') {
     const n = store.add(text);
-    console.log(`Adding: ${formatNote(n, text)}`);
+    console.log(`Saved note ${n}.`);
 } else if (command === 'list') {
     const owner = process.env.NOTES_OWNER ?? 'you';
     console.log(`Notes for ${owner}`);
@@ -21,9 +23,10 @@ if (command === 'add') {
     console.log(file);
     console.log(path.basename(file));
 } else if (command === 'stats') {
-    const countNotesMessage = `${store.notes.length} notes`
-    const countWordsMessage = `${stats.countWords(store.notes)} words`
-    console.log(countNotesMessage + ', ' + countWordsMessage)
+    console.log(`${store.notes.length} notes, ${stats.countWords(store.notes)} words`);
+} else if (command === 'clear') {
+    rmSync('notes.json', { force: true });
+    console.log('Deleted notes.json');
 } else {
     if (command) {
         console.error(`Unknown command: ${command}`);
