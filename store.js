@@ -1,36 +1,36 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
+import { readFile, writeFile } from 'node:fs/promises';
 
 const file = 'notes.json';
 
-function parseJson(file) {
-  if (!existsSync(file)) {
-    return [];
-  }
-  try {
-    return JSON.parse(readFileSync(file, 'utf8'))
-  } catch (err) {
-    console.error(`notes.json is damaged: ${err.message}`);
-    process.exit(1);
-  }
+// readFile и writeFile теперь возвращают промисы. Дождитесь выполнения каждого с помощью await.
+const load = async () => {
+    if (!existsSync(file)) {
+        return [];
+    }
+    try {
+        return JSON.parse(await readFile(file, 'utf8'));
+    } catch (err) {
+        console.error(`notes.json is damaged: ${err.message}`);
+        process.exit(1);
+    }
 };
 
 const store = {
-  notes: existsSync(file)
-    ? parseJson(file)
-    : [],
-  save() {
-    writeFileSync(file, JSON.stringify(this.notes, null, 2))
-  },
-  add(text) {
-    this.notes.push(text);
-    this.save();
-    return this.notes.length;
-  },
-  delete(num) {
-    const [deletedNote] = this.notes.splice(num - 1, 1);
-    this.save();
-    return deletedNote;
-  }
+    notes: await load(),
+    async save() {
+        await writeFile(file, JSON.stringify(this.notes, null, 2));
+    },
+    async add(text) {
+        this.notes.push(text);
+        await this.save();
+        return this.notes.length;
+    },
+    async remove(n) {
+        const [text] = this.notes.splice(n - 1, 1);
+        await this.save();
+        return text;
+    },
 };
 
 export default store;
